@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#142b3a"><link rel="manifest" href="manifest.webmanifest">
+<title>Мой дневник здоровья</title>
+<style>
+:root{--navy:#142b3a;--blue:#28749b;--bg:#f2f5f7;--muted:#687984;--line:#e1e8ed}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#182d3a;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:30px}
+header{background:var(--navy);color:#fff;padding:22px 18px 25px;border-radius:0 0 25px 25px}
+.wrap{max-width:680px;margin:auto;padding:0 14px}header small{color:#c6d5de;letter-spacing:.08em}h1{font-size:25px;margin:7px 0}header p{margin:0;color:#d2dde4;font-size:13px}
+nav{display:flex;gap:8px;margin:14px 0}nav button{flex:1;background:#e2eaf0;color:var(--navy);padding:11px 6px}
+button{border:0;border-radius:12px;padding:13px 15px;background:var(--blue);color:white;font-weight:650;font-size:14px}button.secondary{background:#e8eff3;color:var(--navy)}button.danger{background:#fff0ef;color:#a33c36}
+nav button.active{background:var(--navy);color:white}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+h2{font-size:18px;margin:0 0 13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.field{min-width:0;margin-bottom:10px}.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d5dfe6;border-radius:11px;background:white;color:#182d3a;font:inherit;min-width:0}
+input[type=file]{font-size:12px;padding:9px}textarea{resize:vertical}.full{grid-column:1/-1}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.metric{background:#f0f5f7;border-radius:13px;padding:12px}.metric small{display:block;color:var(--muted);font-size:11px}.metric strong{display:block;font-size:21px;margin:5px 0 2px}.metric em{font-size:11px;color:var(--muted);font-style:normal}
+.hint{font-size:12px;line-height:1.45;color:var(--muted)}.hidden{display:none!important}.record{border-top:1px solid var(--line);padding:12px 0}.record:first-child{border-top:0}.recordhead{font-weight:700}.tags{margin:6px 0}.tag{display:inline-block;background:#edf3f6;border-radius:20px;padding:4px 8px;margin:3px 3px 0 0;font-size:11px}.photo{max-width:100%;max-height:210px;border-radius:10px;margin-top:8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}.status{padding:10px 12px;border-radius:12px;background:#eef5f8;font-size:12px;color:#425966}
+@media(min-width:520px){.metrics{grid-template-columns:repeat(3,1fr)}}
+</style></head>
+<body>
+<header><div class="wrap"><small>ЛИЧНЫЙ ТРЕКЕР</small><h1>Мой дневник здоровья</h1><p id="today"></p></div></header>
+<div class="wrap">
+<nav><button class="active" data-page="overview">Обзор</button><button data-page="new">Добавить</button><button data-page="history">История</button></nav>
+<section id="overview">
+<div class="panel"><h2>Последние показатели</h2><div class="metrics" id="latest"></div><p class="hint">Последние сохранённые значения. Сравнивай измерения в одинаковых условиях.</p></div>
+<div class="panel"><h2>Быстрые действия</h2><div class="actions"><button onclick="page('new')">＋ Новая запись</button><button class="secondary" onclick="page('history')">Открыть историю</button></div></div>
+<div class="panel"><h2>Резервная копия</h2><p class="hint">Экспортируй записи в файл JSON, чтобы перенести их или восстановить. Фотографии включаются в резервную копию.</p><div class="actions"><button class="secondary" onclick="backup()">Экспорт копии</button><button class="secondary" onclick="document.getElementById('restore').click()">Импорт копии</button></div><input id="restore" class="hidden" type="file" accept="application/json"></div>
+</section>
+<section id="new" class="hidden">
+<form id="form">
+<div class="panel"><h2>Дата и условия</h2><div class="grid">
+<div class="field"><label>Дата</label><input id="date" type="date" required></div>
+<div class="field"><label>Время</label><input id="time" type="time" required></div>
+<div class="field"><label>Условия измерения</label><select id="condition"><option>Натощак</option><option>До еды</option><option>Через 1 час после еды</option><option>Через 2 часа после еды</option><option>Случайное измерение</option><option>Лабораторный анализ</option></select></div>
+<div class="field"><label>Источник</label><select id="source"><option>Домашний прибор</option><option>Лаборатория</option><option>Ручной ввод</option></select></div></div></div>
+<div class="panel"><h2>Анализы</h2><div class="grid">
+<div class="field"><label>Глюкоза (ммоль/л)</label><input id="glucose" type="number" step=".01" min="0"></div>
+<div class="field"><label>Общий холестерин (ммоль/л)</label><input id="chol" type="number" step=".01" min="0"></div>
+<div class="field"><label>Мочевая кислота (мкмоль/л)</label><input id="uric" type="number" step="1" min="0"></div>
+<div class="field"><label>LDL (ммоль/л)</label><input id="ldl" type="number" step=".01" min="0"></div>
+<div class="field"><label>HDL (ммоль/л)</label><input id="hdl" type="number" step=".01" min="0"></div>
+<div class="field"><label>Триглицериды (ммоль/л)</label><input id="tg" type="number" step=".01" min="0"></div>
+<div class="field"><label>Креатинин (мкмоль/л)</label><input id="creatinine" type="number" step="1" min="0"></div>
+<div class="field"><label>HbA1c (%)</label><input id="a1c" type="number" step=".1" min="0"></div>
+<div class="field"><label>ALT (Ед/л)</label><input id="alt" type="number" step="1" min="0"></div>
+<div class="field"><label>AST (Ед/л)</label><input id="ast" type="number" step="1" min="0"></div>
+</div></div>
+<div class="panel"><h2>Давление и тело</h2><div class="grid">
+<div class="field"><label>Верхнее давление (мм рт. ст.)</label><input id="sys" type="number" min="0" placeholder="120"></div>
+<div class="field"><label>Нижнее давление (мм рт. ст.)</label><input id="dia" type="number" min="0" placeholder="80"></div>
+<div class="field"><label>Пульс (уд/мин)</label><input id="pulse" type="number" min="0"></div>
+<div class="field"><label>Вес (кг)</label><input id="weight" type="number" step=".1" min="0"></div>
+</div></div>
+<div class="panel"><h2>Алкоголь и сон</h2><div class="grid">
+<div class="field"><label>Вчера был алкоголь?</label><select id="alcohol"><option>Нет</option><option>Да</option><option>Не указано</option></select></div>
+<div class="field"><label>Что и сколько</label><input id="alcoholDetails" placeholder="Например: 2 бокала вина"></div>
+<div class="field"><label>Время последнего напитка</label><input id="alcoholTime" type="time"></div>
+<div class="field"><label>Продолжительность сна (ч)</label><input id="sleep" type="number" step=".1" min="0" max="24"></div>
+<div class="field full"><label>Качество сна</label><select id="sleepQuality"><option>Не указано</option><option>Хорошее</option><option>Среднее</option><option>Плохое</option></select></div>
+</div></div>
+<div class="panel"><h2>Фото и заметки</h2><div class="field"><label>Фото прибора или анализа</label><input id="photo" type="file" accept="image/*" capture="environment"></div><img id="preview" class="photo hidden" alt="Предпросмотр"><p class="hint">Фото сохранится вместе с записью. В этой версии цифры нужно проверить и внести вручную: автоматическое распознавание ещё не подключено.</p>
+<div class="field"><label>Заметки</label><textarea id="notes" rows="3" placeholder="Самочувствие, лекарства, тренировка..."></textarea></div><button type="submit" style="width:100%">Сохранить запись</button></div>
+</form></section>
+<section id="history" class="hidden"><div class="panel"><h2>История измерений</h2><div id="records"><p class="hint">Записей пока нет.</p></div><button class="secondary" onclick="csv()" style="width:100%">Экспорт таблицы CSV</button></div></section>
+<p class="hint">Данные хранятся локально на этом устройстве. Не очищай данные сайта без резервной копии. Приложение не заменяет медицинскую консультацию.</p>
+</div>
+<script>
+const fields=['glucose','chol','uric','ldl','hdl','tg','creatinine','a1c','alt','ast','sys','dia','pulse','weight','alcohol','alcoholDetails','alcoholTime','sleep','sleepQuality','notes'];
+const $=id=>document.getElementById(id);let photo='';
+const dateNow=()=>{let d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+function page(p){document.querySelectorAll('body> .wrap>section').forEach(x=>x.classList.toggle('hidden',x.id!==p));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>page(b.dataset.page));
+$('today').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+$('date').value=dateNow();$('time').value=new Date().toTimeString().slice(0,5);
+function records(){try{return JSON.parse(localStorage.getItem('healthDiary')||'[]')}catch{return []}}
+function put(a){localStorage.setItem('healthDiary',JSON.stringify(a))}
+$('photo').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{photo=r.result;$('preview').src=photo;$('preview').classList.remove('hidden')};r.readAsDataURL(f)};
+$('form').onsubmit=e=>{e.preventDefault();let r={date:$('date').value,time:$('time').value,condition:$('condition').value,source:$('source').value,photo};fields.forEach(k=>r[k]=$(k).value.trim());let a=records();a.push(r);a.sort((x,y)=>(y.date+y.time).localeCompare(x.date+x.time));put(a);e.target.reset();photo='';$('preview').classList.add('hidden');$('date').value=dateNow();$('time').value=new Date().toTimeString().slice(0,5);render();page('history')};
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){let a=records(),r=a[0]||{};let m=[['Глюкоза',r.glucose,'ммоль/л'],['Холестерин',r.chol,'ммоль/л'],['Мочевая кислота',r.uric,'мкмоль/л'],['Давление',r.sys&&r.dia?r.sys+'/'+r.dia:'','мм рт. ст.'],['Пульс',r.pulse,'уд/мин'],['Вес',r.weight,'кг']];$('latest').innerHTML=m.map(x=>`<div class="metric"><small>${x[0]}</small><strong>${x[1]||'—'}</strong><em>${x[1]?x[2]:''}</em></div>`).join('');
+$('records').innerHTML=a.length?a.map((r,i)=>`<article class="record"><div class="recordhead">${esc(r.date)} · ${esc(r.time)}</div><div class="hint">${esc(r.condition)} · ${esc(r.source)}</div><div class="tags">${[['Глюкоза',r.glucose],['Холестерин',r.chol],['Мочевая кислота',r.uric],['АД',r.sys&&r.dia?r.sys+'/'+r.dia:''],['Пульс',r.pulse],['Вес',r.weight],['Алкоголь',r.alcohol==='Да'?(r.alcoholDetails||'да'):r.alcohol]].filter(x=>x[1]).map(x=>`<span class="tag">${x[0]}: ${esc(x[1])}</span>`).join('')}</div>${r.notes?`<p class="hint">${esc(r.notes)}</p>`:''}${r.photo?`<details><summary class="hint">Показать фото</summary><img class="photo" src="${r.photo}" alt="Фото записи"></details>`:''}<button class="danger" style="margin-top:8px;padding:8px 11px" onclick="del(${i})">Удалить запись</button></article>`).join(''):'<p class="hint">Записей пока нет.</p>'}
+function del(i){if(confirm('Удалить запись?')){let a=records();a.splice(i,1);put(a);render()}}
+function download(name,data,type){let u=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function backup(){download('health-diary-backup.json',JSON.stringify({version:1,records:records()},null,2),'application/json')}
+$('restore').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!Array.isArray(x.records))throw Error();if(confirm('Импортировать резервную копию? Текущие записи будут заменены.')){put(x.records);render();alert('Копия восстановлена')}}catch{alert('Не удалось прочитать файл копии')}e.target.value=''};
+function csv(){let a=records();if(!a.length)return alert('Нет записей');let cols=['date','time','condition','source',...fields];let s=[cols.join(';'),...a.map(r=>cols.map(k=>'"'+String(r[k]??'').replace(/"/g,'""')+'"').join(';'))].join('\n');download('health-diary.csv','\ufeff'+s,'text/csv;charset=utf-8')}
+render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>

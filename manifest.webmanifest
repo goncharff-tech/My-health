@@ -1,0 +1,9 @@
+{
+  "name": "Мой дневник здоровья",
+  "short_name": "Здоровье",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f2f5f7",
+  "theme_color": "#142b3a",
+  "lang": "ru"
+}
